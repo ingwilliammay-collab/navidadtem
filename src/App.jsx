@@ -41,10 +41,10 @@ function Snow({ count = 700 }) {
     const drift = new Float32Array(count)
     for (let i = 0; i < count; i++) {
       const i3 = i * 3
-      positions[i3] = (Math.random() - 0.5) * 28
-      positions[i3 + 1] = Math.random() * 20 - 4
-      positions[i3 + 2] = (Math.random() - 0.5) * 28
-      speeds[i] = 0.35 + Math.random() * 0.9
+      positions[i3] = (Math.random() - 0.5) * 26
+      positions[i3 + 1] = Math.random() * 18 - 2
+      positions[i3 + 2] = (Math.random() - 0.5) * 26
+      speeds[i] = 0.4 + Math.random() * 0.9
       drift[i] = Math.random() * Math.PI * 2
     }
     return { positions, speeds, drift }
@@ -56,12 +56,12 @@ function Snow({ count = 700 }) {
     for (let i = 0; i < count; i++) {
       const i3 = i * 3
       arr[i3 + 1] -= speeds[i] * delta
-      arr[i3] += Math.sin(t * 0.25 + drift[i]) * delta * 0.18
-      arr[i3 + 2] += Math.cos(t * 0.2 + drift[i]) * delta * 0.12
-      if (arr[i3 + 1] < -4) {
-        arr[i3 + 1] = 15 + Math.random() * 5
-        arr[i3] = (Math.random() - 0.5) * 28
-        arr[i3 + 2] = (Math.random() - 0.5) * 28
+      arr[i3] += Math.sin(t * 0.25 + drift[i]) * delta * 0.15
+      arr[i3 + 2] += Math.cos(t * 0.2 + drift[i]) * delta * 0.1
+      if (arr[i3 + 1] < -3) {
+        arr[i3 + 1] = 14 + Math.random() * 4
+        arr[i3] = (Math.random() - 0.5) * 26
+        arr[i3 + 2] = (Math.random() - 0.5) * 26
       }
     }
     points.current.geometry.attributes.position.needsUpdate = true
@@ -70,9 +70,21 @@ function Snow({ count = 700 }) {
   return (
     <points ref={points}>
       <bufferGeometry>
-        <bufferAttribute attach="attributes-position" count={count} array={positions} itemSize={3} />
+        <bufferAttribute
+          attach="attributes-position"
+          count={count}
+          array={positions}
+          itemSize={3}
+        />
       </bufferGeometry>
-      <pointsMaterial color="#fff7fb" size={0.075} sizeAttenuation transparent opacity={0.92} depthWrite={false} />
+      <pointsMaterial
+        color="#fff7fb"
+        size={0.075}
+        sizeAttenuation
+        transparent
+        opacity={0.9}
+        depthWrite={false}
+      />
     </points>
   )
 }
@@ -80,8 +92,14 @@ function Snow({ count = 700 }) {
 function TreeLayer({ position, scale, color }) {
   return (
     <mesh position={position} castShadow receiveShadow>
-      <coneGeometry args={[1.6 * scale, 1.85 * scale, 72]} />
-      <meshStandardMaterial color={color} roughness={0.55} metalness={0.06} emissive="#1a3a2a" emissiveIntensity={0.12} />
+      <coneGeometry args={[1.6 * scale, 1.8 * scale, 64]} />
+      <meshStandardMaterial
+        color={color}
+        roughness={0.55}
+        metalness={0.05}
+        emissive="#1a3a2a"
+        emissiveIntensity={0.12}
+      />
     </mesh>
   )
 }
@@ -91,13 +109,19 @@ function Ornament({ position, color, emissive, size = 0.12 }) {
   const offset = useMemo(() => Math.random() * Math.PI * 2, [])
   useFrame((state) => {
     const t = state.clock.elapsedTime
-    ref.current.material.emissiveIntensity = 0.75 + Math.sin(t * 2.1 + offset) * 0.35
-    ref.current.scale.setScalar(1 + Math.sin(t * 1.6 + offset) * 0.04)
+    ref.current.material.emissiveIntensity =
+      0.8 + Math.sin(t * 2 + offset) * 0.35
   })
   return (
     <mesh ref={ref} position={position} castShadow>
       <sphereGeometry args={[size, 32, 32]} />
-      <meshStandardMaterial color={color} emissive={emissive} emissiveIntensity={1} roughness={0.15} metalness={0.75} />
+      <meshStandardMaterial
+        color={color}
+        emissive={emissive}
+        emissiveIntensity={1}
+        roughness={0.15}
+        metalness={0.7}
+      />
     </mesh>
   )
 }
@@ -113,8 +137,14 @@ function Garland({ radius, y, count, color, phase = 0 }) {
     <group>
       {items.map((p, i) => (
         <mesh key={i} position={p}>
-          <sphereGeometry args={[0.042, 14, 14]} />
-          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.35} roughness={0.2} metalness={0.35} />
+          <sphereGeometry args={[0.045, 16, 16]} />
+          <meshStandardMaterial
+            color={color}
+            emissive={color}
+            emissiveIntensity={1.4}
+            roughness={0.2}
+            metalness={0.4}
+          />
         </mesh>
       ))}
     </group>
@@ -123,11 +153,10 @@ function Garland({ radius, y, count, color, phase = 0 }) {
 
 function StarTop() {
   const ref = useRef()
-  const halo = useRef()
   const shape = useMemo(() => {
     const s = new THREE.Shape()
-    const outer = 0.44
-    const inner = 0.19
+    const outer = 0.42
+    const inner = 0.18
     const points = 5
     for (let i = 0; i < points * 2; i++) {
       const r = i % 2 === 0 ? outer : inner
@@ -155,26 +184,24 @@ function StarTop() {
 
   useFrame((state) => {
     const t = state.clock.elapsedTime
-    ref.current.rotation.y = t * 0.9
-    ref.current.rotation.z = Math.sin(t * 1.6) * 0.08
-    const s = 1 + Math.sin(t * 2.4) * 0.05
+    ref.current.rotation.y = t * 0.8
+    ref.current.rotation.z = Math.sin(t * 1.5) * 0.08
+    const s = 1 + Math.sin(t * 2.2) * 0.05
     ref.current.scale.setScalar(s)
-    if (halo.current) {
-      halo.current.rotation.z = -t * 0.4
-      halo.current.material.opacity = 0.35 + (Math.sin(t * 2) + 1) * 0.15
-    }
   })
 
   return (
-    <group position={[0, 3.6, 0]}>
+    <group position={[0, 3.55, 0]}>
       <mesh ref={ref} geometry={geom} castShadow>
-        <meshStandardMaterial color="#ffd86b" emissive="#ffcc4d" emissiveIntensity={1.7} roughness={0.2} metalness={0.85} />
+        <meshStandardMaterial
+          color="#ffd86b"
+          emissive="#ffcc4d"
+          emissiveIntensity={1.6}
+          roughness={0.2}
+          metalness={0.8}
+        />
       </mesh>
-      <mesh ref={halo} rotation={[Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.55, 0.72, 64]} />
-        <meshBasicMaterial color="#ffe8a8" transparent opacity={0.45} side={THREE.DoubleSide} />
-      </mesh>
-      <pointLight color="#ffd86b" intensity={10} distance={9} decay={2} />
+      <pointLight color="#ffd86b" intensity={8} distance={8} decay={2} />
     </group>
   )
 }
@@ -182,9 +209,7 @@ function StarTop() {
 function ChristmasTree() {
   const group = useRef()
   useFrame((state) => {
-    const t = state.clock.elapsedTime
-    group.current.rotation.y = Math.sin(t * 0.35) * 0.18
-    group.current.position.y = -1.2 + Math.sin(t * 0.8) * 0.03
+    group.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.25) * 0.12
   })
 
   const ornaments = useMemo(() => {
@@ -221,21 +246,32 @@ function ChristmasTree() {
 
   return (
     <group ref={group} position={[0, -1.2, 0]}>
-      <mesh position={[0, -0.45, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.28, 0.36, 0.9, 24]} />
-        <meshStandardMaterial color="#7a4a2e" roughness={0.92} metalness={0.05} />
+      {/* Trunk */}
+      <mesh position={[0, -0.4, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.28, 0.34, 0.8, 24]} />
+        <meshStandardMaterial color="#7a4a2e" roughness={0.9} metalness={0.05} />
       </mesh>
+
+      {/* Layers */}
       <TreeLayer position={[0, 0.55, 0]} scale={1.15} color="#2f7a5a" />
       <TreeLayer position={[0, 1.25, 0]} scale={0.95} color="#2f8a63" />
       <TreeLayer position={[0, 1.9, 0]} scale={0.75} color="#3a9a70" />
       <TreeLayer position={[0, 2.5, 0]} scale={0.55} color="#46aa7d" />
 
-      <Garland radius={1.25} y={0.55} count={44} color="#ffd9ec" phase={0} />
-      <Garland radius={0.95} y={1.25} count={36} color="#ffe7a3" phase={0.5} />
-      <Garland radius={0.7} y={1.9} count={28} color="#ffd1ea" phase={1} />
+      {/* Garlands/lights */}
+      <Garland radius={1.25} y={0.55} count={42} color="#ffd9ec" phase={0} />
+      <Garland radius={0.95} y={1.25} count={34} color="#ffe7a3" phase={0.5} />
+      <Garland radius={0.7} y={1.9} count={26} color="#ffd1ea" phase={1} />
 
+      {/* Ornaments */}
       {ornaments.map((o) => (
-        <Ornament key={o.key} position={o.position} color={o.color} emissive={o.emissive} size={o.size} />
+        <Ornament
+          key={o.key}
+          position={o.position}
+          color={o.color}
+          emissive={o.emissive}
+          size={o.size}
+        />
       ))}
 
       <StarTop />
@@ -248,8 +284,8 @@ function Gift({ position, color, ribbon, scale = 1 }) {
   const offset = useMemo(() => Math.random() * Math.PI * 2, [])
   useFrame((state) => {
     const t = state.clock.elapsedTime
-    ref.current.position.y = position[1] + Math.sin(t * 1.2 + offset) * 0.05
-    ref.current.rotation.y = Math.sin(t * 0.6 + offset) * 0.18
+    ref.current.position.y = position[1] + Math.sin(t * 1.2 + offset) * 0.04
+    ref.current.rotation.y = Math.sin(t * 0.5 + offset) * 0.15
   })
   return (
     <group ref={ref} position={position} scale={scale}>
@@ -269,6 +305,7 @@ function Gift({ position, color, ribbon, scale = 1 }) {
         <boxGeometry args={[0.74, 0.08, 0.74]} />
         <meshStandardMaterial color={ribbon} roughness={0.25} metalness={0.4} />
       </mesh>
+      {/* Bow */}
       <mesh position={[0.12, 0.42, 0]} rotation={[0, 0, 0.5]} castShadow>
         <torusGeometry args={[0.12, 0.045, 16, 32, Math.PI * 1.6]} />
         <meshStandardMaterial color={ribbon} roughness={0.25} metalness={0.4} />
@@ -282,25 +319,22 @@ function Gift({ position, color, ribbon, scale = 1 }) {
 }
 
 function Ground() {
-  const ring1 = useRef()
-  const ring2 = useRef()
-  useFrame((state) => {
-    const t = state.clock.elapsedTime
-    if (ring1.current) ring1.current.material.opacity = 0.35 + (Math.sin(t * 1.2) + 1) * 0.12
-    if (ring2.current) ring2.current.material.opacity = 0.2 + (Math.sin(t * 1.2 + 1) + 1) * 0.1
-  })
   return (
     <group position={[0, -1.75, 0]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <circleGeometry args={[7.8, 90]} />
-        <meshStandardMaterial color="#f7eaf2" roughness={0.95} metalness={0.02} />
+        <circleGeometry args={[7.5, 80]} />
+        <meshStandardMaterial
+          color="#f7eaf2"
+          roughness={0.95}
+          metalness={0.02}
+        />
       </mesh>
-      <mesh ref={ring1} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
-        <ringGeometry args={[2.2, 2.38, 100]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
+        <ringGeometry args={[2.2, 2.35, 90]} />
         <meshBasicMaterial color="#f6c1d9" transparent opacity={0.55} />
       </mesh>
-      <mesh ref={ring2} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}>
-        <ringGeometry args={[3.6, 3.72, 110]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}>
+        <ringGeometry args={[3.6, 3.68, 100]} />
         <meshBasicMaterial color="#ffdca8" transparent opacity={0.35} />
       </mesh>
     </group>
@@ -309,14 +343,14 @@ function Ground() {
 
 function FloatingName() {
   return (
-    <Float speed={1.6} rotationIntensity={0.18} floatIntensity={0.8}>
+    <Float speed={1.4} rotationIntensity={0.15} floatIntensity={0.6}>
       <Text
-        position={[0, 3.3, 1.85]}
-        fontSize={0.56}
+        position={[0, 3.25, 1.8]}
+        fontSize={0.55}
         color="#fff5fa"
         anchorX="center"
         anchorY="middle"
-        outlineWidth={0.016}
+        outlineWidth={0.015}
         outlineColor="#d46aa0"
       >
         Para Monse
@@ -325,31 +359,16 @@ function FloatingName() {
   )
 }
 
-function CameraRig() {
-  useFrame((state) => {
-    const t = state.clock.elapsedTime
-    // Subtle cinematic drift; OrbitControls still allows gentle user movement
-    const baseX = Math.sin(t * 0.18) * 0.35
-    const baseY = 2.25 + Math.sin(t * 0.35) * 0.12
-    const baseZ = 8.2 + Math.cos(t * 0.16) * 0.2
-    state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, baseX + (state.pointer.x * 0.35), 0.02)
-    state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, baseY + (state.pointer.y * 0.15), 0.02)
-    state.camera.position.z = THREE.MathUtils.lerp(state.camera.position.z, baseZ, 0.01)
-    state.camera.lookAt(0, 0.75, 0)
-  })
-  return null
-}
-
 function Scene() {
   return (
     <>
       <color attach="background" args={['#1a1020']} />
-      <fog attach="fog" args={['#1a1020', 10, 30]} />
+      <fog attach="fog" args={['#1a1020', 10, 28]} />
 
-      <ambientLight intensity={0.58} color="#ffdff0" />
+      <ambientLight intensity={0.55} color="#ffdff0" />
       <directionalLight
         position={[6, 10, 6]}
-        intensity={1.25}
+        intensity={1.2}
         color="#fff2d6"
         castShadow
         shadow-mapSize-width={1024}
@@ -359,9 +378,17 @@ function Scene() {
       <pointLight position={[5, 2, 4]} intensity={8} color="#ffd28a" distance={16} />
       <pointLight position={[0, 1.5, 4]} intensity={6} color="#ffb3d9" distance={12} />
 
-      <Stars radius={45} depth={22} count={1400} factor={3} saturation={0.2} fade speed={0.7} />
-      <Snow count={750} />
-      <Sparkles count={120} scale={[11, 8, 11]} size={3.2} speed={0.35} opacity={0.75} color="#ffd6ea" position={[0, 2, 0]} />
+      <Stars radius={40} depth={20} count={1200} factor={3} saturation={0.2} fade speed={0.6} />
+      <Snow count={650} />
+      <Sparkles
+        count={90}
+        scale={[10, 8, 10]}
+        size={3}
+        speed={0.35}
+        opacity={0.7}
+        color="#ffd6ea"
+        position={[0, 2, 0]}
+      />
 
       <group position={[0, -0.1, 0]}>
         <ChristmasTree />
@@ -372,39 +399,32 @@ function Scene() {
         <Gift position={[1.7, -1.5, 1.1]} color="#d8b4ff" ribbon="#ffe08a" scale={0.9} />
         <Gift position={[0.4, -1.55, 2.1]} color="#ffbfd6" ribbon="#f7f2ff" scale={0.7} />
         <Gift position={[-2.3, -1.55, -0.2]} color="#ffd6a5" ribbon="#ff8fc0" scale={0.75} />
-        <Gift position={[2.4, -1.55, -0.7]} color="#ffc2dd" ribbon="#fff3a8" scale={0.65} />
       </group>
 
-      <Float speed={1.2} floatIntensity={0.9} rotationIntensity={0.2}>
+      {/* Soft floating hearts/lights as little spheres */}
+      <Float speed={1.2} floatIntensity={0.8} rotationIntensity={0.2}>
         <mesh position={[-3.2, 1.8, -1.5]}>
           <sphereGeometry args={[0.18, 24, 24]} />
-          <meshStandardMaterial color="#ff9fcb" emissive="#ff6fb1" emissiveIntensity={1.3} />
+          <meshStandardMaterial color="#ff9fcb" emissive="#ff6fb1" emissiveIntensity={1.2} />
         </mesh>
       </Float>
-      <Float speed={1.6} floatIntensity={1} rotationIntensity={0.2}>
+      <Float speed={1.6} floatIntensity={0.9} rotationIntensity={0.2}>
         <mesh position={[3.4, 2.2, -1]}>
           <sphereGeometry args={[0.14, 24, 24]} />
           <meshStandardMaterial color="#ffe29a" emissive="#ffd36a" emissiveIntensity={1.1} />
         </mesh>
       </Float>
-      <Float speed={1.4} floatIntensity={0.9} rotationIntensity={0.2}>
-        <mesh position={[3.0, 0.8, 2.2]}>
-          <sphereGeometry args={[0.12, 24, 24]} />
-          <meshStandardMaterial color="#f4b4ff" emissive="#d98cff" emissiveIntensity={1.2} />
-        </mesh>
-      </Float>
 
-      <CameraRig />
       <OrbitControls
         enablePan={false}
         enableZoom={false}
-        minPolarAngle={Math.PI / 2.7}
+        minPolarAngle={Math.PI / 2.6}
         maxPolarAngle={Math.PI / 2.05}
-        minAzimuthAngle={-0.75}
-        maxAzimuthAngle={0.75}
+        minAzimuthAngle={-0.7}
+        maxAzimuthAngle={0.7}
         autoRotate
-        autoRotateSpeed={0.45}
-        target={[0, 0.75, 0]}
+        autoRotateSpeed={0.35}
+        target={[0, 0.6, 0]}
       />
     </>
   )
@@ -413,14 +433,13 @@ function Scene() {
 function Snowfall2D() {
   const flakes = useMemo(
     () =>
-      Array.from({ length: 46 }, (_, i) => ({
+      Array.from({ length: 40 }, (_, i) => ({
         id: i,
         left: Math.random() * 100,
-        delay: Math.random() * 10,
-        duration: 8 + Math.random() * 12,
-        size: 6 + Math.random() * 12,
-        opacity: 0.2 + Math.random() * 0.55,
-        drift: (Math.random() - 0.5) * 40,
+        delay: Math.random() * 8,
+        duration: 8 + Math.random() * 10,
+        size: 6 + Math.random() * 10,
+        opacity: 0.25 + Math.random() * 0.55,
       })),
     [],
   )
@@ -435,7 +454,6 @@ function Snowfall2D() {
             animationDuration: `${f.duration}s`,
             fontSize: `${f.size}px`,
             opacity: f.opacity,
-            ['--drift']: `${f.drift}px`,
           }}
         >
           ❄
@@ -477,7 +495,7 @@ export default function App() {
           return
         }
         playerRef.current = new YT.Player(playerHostRef.current, {
-          videoId: 'xEeFrLSkMm8', // BTS - Spring Day (official MV)
+          videoId: 'XsX3ATc3FbA', // BTS - Boy With Luv (official MV)
           width: '100%',
           height: '100%',
           playerVars: {
@@ -494,7 +512,7 @@ export default function App() {
               resolve()
             },
             onStateChange: (e) => {
-              // 1 = playing, 2 = paused
+              // 1 = playing, 2 = paused, 0 = ended
               if (e.data === 1) setIsPlaying(true)
               if (e.data === 2 || e.data === 0) setIsPlaying(false)
             },
@@ -533,7 +551,12 @@ export default function App() {
   return (
     <div className="app">
       <div className="scene-wrap">
-        <Canvas shadows dpr={[1, 1.8]} camera={{ position: [0, 2.2, 8.2], fov: 45 }} gl={{ antialias: true, alpha: false }}>
+        <Canvas
+          shadows
+          dpr={[1, 1.8]}
+          camera={{ position: [0, 2.2, 8.2], fov: 45 }}
+          gl={{ antialias: true, alpha: false }}
+        >
           <Suspense fallback={null}>
             <Scene />
           </Suspense>
@@ -595,7 +618,7 @@ export default function App() {
         <div className="music-panel-head">
           <div>
             <p className="music-label">Música</p>
-            <p className="music-title">BTS — Spring Day</p>
+            <p className="music-title">BTS — Boy With Luv</p>
           </div>
           <button className="music-close" onClick={() => setShowPlayer(false)} aria-label="Ocultar reproductor">
             ✕
@@ -609,7 +632,7 @@ export default function App() {
             {musicError ? musicError : playerReady ? 'Reproduciendo desde YouTube (oficial).' : 'Pulsa “Reproducir BTS” para iniciar la canción.'}
           </p>
           {musicError && (
-            <a className="music-link" href="https://www.youtube.com/watch?v=xEeFrLSkMm8" target="_blank" rel="noreferrer">
+            <a className="music-link" href="https://www.youtube.com/watch?v=XsX3ATc3FbA" target="_blank" rel="noreferrer">
               Abrir en YouTube
             </a>
           )}
