@@ -154,47 +154,6 @@ h6 {
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
 }
 
-.music-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  border-radius: 999px;
-  background: rgba(255, 247, 251, 0.14);
-  color: #fff7fb;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
-  white-space: nowrap;
-}
-.music-btn:hover {
-  transform: translateY(-1px);
-  background: rgba(255, 247, 251, 0.2);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
-}
-.music-btn:active { transform: translateY(0); }
-.music-btn:focus-visible {
-  outline: 3px solid rgba(244, 169, 198, 0.65);
-  outline-offset: 3px;
-}
-.music-btn.playing {
-  background: rgba(244, 169, 198, 0.28);
-  border-color: rgba(255, 214, 231, 0.65);
-}
-.music-btn-icon {
-  width: 20px;
-  text-align: center;
-  font-size: 14px;
-  line-height: 1;
-}
-.music-btn-text {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
 /* ===== OVERLAY / MESSAGE CARD ===== */
 .overlay {
   position: relative;
@@ -457,101 +416,6 @@ h6 {
   user-select: none;
 }
 
-/* ===== MUSIC PANEL ===== */
-.music-panel {
-  position: absolute;
-  right: 24px;
-  bottom: 54px;
-  width: min(340px, calc(100vw - 32px));
-  z-index: 12;
-  border-radius: 20px;
-  background: rgba(45, 24, 42, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
-  padding: 14px;
-  color: #fff6fb;
-  opacity: 0;
-  transform: translateY(14px) scale(0.98);
-  pointer-events: none;
-  transition: opacity 0.25s ease, transform 0.25s ease;
-}
-.music-panel.show {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  pointer-events: auto;
-}
-.music-panel-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-.music-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(255, 230, 241, 0.72);
-  margin-bottom: 4px;
-}
-.music-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: #fff7fb;
-  line-height: 1.2;
-}
-.music-close {
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #fff;
-  font-size: 14px;
-  line-height: 1;
-}
-.music-close:hover { background: rgba(255, 255, 255, 0.18); }
-.music-close:focus-visible {
-  outline: 2px solid rgba(244, 169, 198, 0.75);
-  outline-offset: 2px;
-}
-.music-frame-wrap {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: 12px;
-  overflow: hidden;
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-.music-frame-host,
-.music-frame-wrap iframe {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.music-panel-foot {
-  margin-top: 10px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-.music-note {
-  font-size: 11px;
-  line-height: 1.5;
-  color: rgba(255, 236, 244, 0.8);
-}
-.music-link {
-  font-size: 11px;
-  color: #ffdced;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  white-space: nowrap;
-}
-
 /* ===== FOOTER ===== */
 .footer-note {
   position: absolute;
@@ -634,10 +498,6 @@ h6 {
     width: 120px;
     height: 160px;
   }
-  .music-panel {
-    right: 16px;
-    bottom: 64px;
-  }
 }
 
 @media (max-width: 700px) {
@@ -653,9 +513,6 @@ h6 {
   }
   .date-pill {
     display: none;
-  }
-  .music-btn {
-    padding: 10px 14px;
   }
   .overlay {
     padding: 84px 16px 168px;
@@ -694,12 +551,6 @@ h6 {
   .snow-2d span:nth-child(n+25) {
     display: none;
   }
-  .music-panel {
-    left: 16px;
-    right: 16px;
-    width: auto;
-    bottom: 48px;
-  }
 }
 
 @media (max-width: 420px) {
@@ -714,9 +565,6 @@ h6 {
   }
   .message-body {
     max-height: 360px;
-  }
-  .music-btn-text {
-    font-size: 11px;
   }
 }
 

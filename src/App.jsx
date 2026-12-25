@@ -1,37 +1,9 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Float, OrbitControls, Sparkles, Stars, Text } from '@react-three/drei'
 import * as THREE from 'three'
 
-const MESSAGE = `Monse, eres una chica muy bonita, inteligente, con metas y trabajadora, en este dia te quiero desear una feliz navidad y que Dios te acompañe en este camino que se llama vida, larga vida a tus padres. Y no dejes de sonreir nunca con esa hermosa sonrisa que tienes, y tu lindo pelo`
-
-// YouTube IFrame API loader (for optional BTS music)
-let ytApiPromise
-function loadYouTubeApi() {
-  if (typeof window === 'undefined') return Promise.reject(new Error('no window'))
-  if (window.YT && window.YT.Player) return Promise.resolve(window.YT)
-  if (!ytApiPromise) {
-    ytApiPromise = new Promise((resolve, reject) => {
-      const prev = window.onYouTubeIframeAPIReady
-      window.onYouTubeIframeAPIReady = () => {
-        if (prev) prev()
-        resolve(window.YT)
-      }
-      const existing = document.querySelector('script[data-yt-iframe-api="true"]')
-      if (existing) return
-      const s = document.createElement('script')
-      s.src = 'https://www.youtube.com/iframe_api'
-      s.async = true
-      s.dataset.ytIframeApi = 'true'
-      s.onerror = () => reject(new Error('No se pudo cargar YouTube IFrame API'))
-      document.head.appendChild(s)
-      setTimeout(() => {
-        if (!(window.YT && window.YT.Player)) reject(new Error('YouTube API timeout'))
-      }, 8000)
-    })
-  }
-  return ytApiPromise
-}
+const MESSAGE = 'Hola, feliz navidad, Que dios siga vendiciendo tu vida y que cumplas todos tus sueños'
 
 function Snow({ count = 700 }) {
   const points = useRef()
@@ -353,7 +325,7 @@ function FloatingName() {
         outlineWidth={0.015}
         outlineColor="#d46aa0"
       >
-        Para Monse
+        Para Gaby
       </Text>
     </Float>
   )
@@ -465,88 +437,6 @@ function Snowfall2D() {
 
 export default function App() {
   const [open, setOpen] = useState(true)
-  const [showPlayer, setShowPlayer] = useState(false)
-  const [playerReady, setPlayerReady] = useState(false)
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [musicError, setMusicError] = useState('')
-  const [musicLoading, setMusicLoading] = useState(false)
-  const playerRef = useRef(null)
-  const playerHostRef = useRef(null)
-
-  useEffect(() => {
-    return () => {
-      try {
-        playerRef.current?.destroy?.()
-      } catch {
-        // ignore
-      }
-    }
-  }, [])
-
-  const ensurePlayer = async () => {
-    if (playerRef.current) return playerRef.current
-    setMusicLoading(true)
-    setMusicError('')
-    try {
-      const YT = await loadYouTubeApi()
-      await new Promise((resolve, reject) => {
-        if (!playerHostRef.current) {
-          reject(new Error('No se encontró el contenedor del reproductor'))
-          return
-        }
-        playerRef.current = new YT.Player(playerHostRef.current, {
-          videoId: 'XsX3ATc3FbA', // BTS - Boy With Luv (official MV)
-          width: '100%',
-          height: '100%',
-          playerVars: {
-            autoplay: 0,
-            controls: 1,
-            rel: 0,
-            modestbranding: 1,
-            playsinline: 1,
-            color: 'white',
-          },
-          events: {
-            onReady: () => {
-              setPlayerReady(true)
-              resolve()
-            },
-            onStateChange: (e) => {
-              // 1 = playing, 2 = paused, 0 = ended
-              if (e.data === 1) setIsPlaying(true)
-              if (e.data === 2 || e.data === 0) setIsPlaying(false)
-            },
-            onError: () => {
-              setMusicError('No se pudo reproducir el video aquí. Puedes abrirlo en YouTube.')
-            },
-          },
-        })
-      })
-      return playerRef.current
-    } catch (err) {
-      setMusicError('No se pudo cargar el reproductor de YouTube. Revisa tu conexión.')
-      throw err
-    } finally {
-      setMusicLoading(false)
-    }
-  }
-
-  const toggleMusic = async () => {
-    try {
-      setShowPlayer(true)
-      const player = await ensurePlayer()
-      if (!player) return
-      const state = player.getPlayerState?.()
-      // YT.PlayerState.PLAYING === 1
-      if (state === 1) {
-        player.pauseVideo()
-      } else {
-        player.playVideo()
-      }
-    } catch {
-      // error state already handled
-    }
-  }
 
   return (
     <div className="app">
@@ -573,12 +463,6 @@ export default function App() {
         </div>
         <div className="topbar-actions">
           <div className="date-pill">Navidad ✨</div>
-          <button className={`music-btn ${isPlaying ? 'playing' : ''}`} onClick={toggleMusic} aria-pressed={isPlaying}>
-            <span className="music-btn-icon">{isPlaying ? '❚❚' : '♫'}</span>
-            <span className="music-btn-text">
-              {musicLoading ? 'Cargando...' : isPlaying ? 'Pausar BTS' : 'Reproducir BTS'}
-            </span>
-          </button>
         </div>
       </header>
 
@@ -586,7 +470,7 @@ export default function App() {
         <section className={`message-card ${open ? 'open' : ''}`}>
           <p className="eyebrow">Con mucho cariño</p>
           <h1 className="title">
-            Feliz Navidad, <span className="name">Monse</span>
+            Feliz Navidad, <span className="name">Gaby</span>
           </h1>
           <div className="divider">
             <span />
@@ -613,31 +497,6 @@ export default function App() {
           <span className="badge b3">✨</span>
         </div>
       </main>
-
-      <aside className={`music-panel ${showPlayer ? 'show' : ''}`} aria-label="Reproductor de música">
-        <div className="music-panel-head">
-          <div>
-            <p className="music-label">Música</p>
-            <p className="music-title">BTS — Boy With Luv</p>
-          </div>
-          <button className="music-close" onClick={() => setShowPlayer(false)} aria-label="Ocultar reproductor">
-            ✕
-          </button>
-        </div>
-        <div className="music-frame-wrap">
-          <div ref={playerHostRef} className="music-frame-host" />
-        </div>
-        <div className="music-panel-foot">
-          <p className="music-note">
-            {musicError ? musicError : playerReady ? 'Reproduciendo desde YouTube (oficial).' : 'Pulsa “Reproducir BTS” para iniciar la canción.'}
-          </p>
-          {musicError && (
-            <a className="music-link" href="https://www.youtube.com/watch?v=XsX3ATc3FbA" target="_blank" rel="noreferrer">
-              Abrir en YouTube
-            </a>
-          )}
-        </div>
-      </aside>
 
       <footer className="footer-note">Hecho con cariño en esta Navidad</footer>
     </div>
